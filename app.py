@@ -79,7 +79,8 @@ def register():
         hashed_pw = generate_password_hash(form.password.data)
         user = User(
             email=form.email.data,
-            password=hashed_pw
+            password=hashed_pw,
+            role='viewer'
         )
         db.session.add(user)
         db.session.commit()
@@ -113,27 +114,53 @@ def logout():
 @app.route('/students')
 @login_required
 def students():
-    student_list = student_list = Student.query.order_by(Student.full_name).all()
+    student_list = Student.query.order_by(Student.full_name).all()
     return render_template('students.html', students=student_list)
 
+# Add new student
 # Add new student
 @app.route('/add-student', methods=['POST'])
 @login_required
 def add_student():
+
+    # Only admin can add students
+    if current_user.role != 'admin':
+        flash("Admins only!")
+        return redirect(url_for('students'))
+
     name = request.form['name']
     email = request.form['email']
-    student = Student(full_name=name, email=email)
+
+    student = Student(
+        full_name=name,
+        email=email
+    )
+
     db.session.add(student)
     db.session.commit()
+
+    flash("Student added successfully!")
+
     return redirect(url_for('students'))
 
+# Delete a student
 # Delete a student
 @app.route('/delete-student/<int:id>')
 @login_required
 def delete_student(id):
+
+    # Only admin can delete students
+    if current_user.role != 'admin':
+        flash("Admins only!")
+        return redirect(url_for('students'))
+
     student = Student.query.get_or_404(id)
+
     db.session.delete(student)
     db.session.commit()
+
+    flash("Student deleted successfully!")
+
     return redirect(url_for('students'))
 
 # Step 9: Run the application and create the database if not yet created

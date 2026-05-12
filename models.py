@@ -8,6 +8,9 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(150), unique=True, nullable=False)
     password = db.Column(db.String(256), nullable=False)
+
+        # Add user role
+    role = db.Column(db.String(20), default='viewer')
     
     def __repr__(self):
         return f'<User {self.email}>'
@@ -17,6 +20,9 @@ class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     full_name = db.Column(db.String(150), nullable=False)
     email = db.Column(db.String(150), unique=True, nullable=False)
+
+        # Add user role
+    role = db.Column(db.String(20), default='viewer')
     
     def __repr__(self):
         return f'<Student {self.full_name}>'
