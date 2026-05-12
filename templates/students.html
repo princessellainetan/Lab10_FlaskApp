@@ -12,9 +12,12 @@
 
 <ul>
     {% for student in students %}
-        <li>{{ student.full_name }} ({{ student.email }}) -
+        <li><strong>{{ student.full_name }}</strong> ({{ student.email }})</li>
             <a href="{{ url_for('delete_student', id=student.id) }}">Delete</a>
         </li>
     {% endfor %}
 </ul>
+
+<!-- Display Student Count in Students Page -->
+<p>Total Students: {{ students|length }}</p>
 {% endblock %}

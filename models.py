@@ -21,4 +21,3 @@ class Student(db.Model):
     def __repr__(self):
         return f'<Student {self.full_name}>'
     
-    

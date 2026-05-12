@@ -61,9 +61,26 @@ def contact():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegisterForm()
+
+     # Print Form Validation Result
     if form.validate_on_submit():
+        print("Form submitted!")
+    else:
+        print("Validation failed.")
+
+    if form.validate_on_submit():
+        # Prevent Duplicate Email Registration
+        existing_user = User.query.filter_by(
+            email=form.email.data
+        ).first()
+        if existing_user:
+            flash("Email already registered.")
+            return redirect(url_for('register'))
         hashed_pw = generate_password_hash(form.password.data)
-        user = User(email=form.email.data, password=hashed_pw)
+        user = User(
+            email=form.email.data,
+            password=hashed_pw
+        )
         db.session.add(user)
         db.session.commit()
         flash("Registration successful!")
@@ -82,7 +99,7 @@ def login():
             return redirect(url_for('students'))
         else:
             flash("Invalid email or password.")
-        return render_template('login.html', form=form)
+    return render_template('login.html', form=form)
 
 # Logout user
 @app.route('/logout')
@@ -96,7 +113,7 @@ def logout():
 @app.route('/students')
 @login_required
 def students():
-    student_list = Student.query.all()
+    student_list = student_list = Student.query.order_by(Student.full_name).all()
     return render_template('students.html', students=student_list)
 
 # Add new student
@@ -126,3 +143,9 @@ if __name__ == '__main__':
         with app.app_context():
             db.create_all()
     app.run(debug=True)
+
+# Add 404 Error Handler to app.py
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+

@@ -42,3 +42,26 @@ button {
 button:hover {
  background-color: #EC7A1C;
 }
+
+body {
+ background-color: lch(82.47% 16.77 95.35);
+ font-family: Segoe UI;
+}
+
+/* Add Hover Effect to Nav Links */
+nav a:hover {
+    text-decoration: underline;
+    color: #00c8ff;
+}
+
+/* Style Email Input Field */
+.input-field {
+    border: 2px solid rgb(0, 208, 255);
+    background-color: #f0f8ff;
+    padding: 5px;
+}
+
+/* Add Form Padding with CSS */
+form div {
+    margin-bottom: 10px;
+}
