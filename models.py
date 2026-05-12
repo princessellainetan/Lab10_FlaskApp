@@ -11,6 +11,10 @@ class User(UserMixin, db.Model):
 
         # Add user role
     role = db.Column(db.String(20), default='viewer')
+
+    # NEW
+    display_name = db.Column(db.String(100))
+    image_filename = db.Column(db.String(200))
     
     def __repr__(self):
         return f'<User {self.email}>'
@@ -23,6 +27,10 @@ class Student(db.Model):
 
         # Add user role
     role = db.Column(db.String(20), default='viewer')
+
+    # NEW
+    display_name = db.Column(db.String(100))
+    image_filename = db.Column(db.String(200))
     
     def __repr__(self):
         return f'<Student {self.full_name}>'

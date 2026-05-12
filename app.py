@@ -3,6 +3,7 @@ from flask import Flask, render_template, redirect, url_for, request, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 
 # Step 2: Import forms and models
 from forms import RegisterForm, LoginForm
@@ -30,6 +31,14 @@ print(f"DEBUG: Does logo.png exist at expected path? {os.path.exists(image_file_
 app.config['SECRET_KEY'] = 'my-secret-key'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(app.instance_path, 'app.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+
+app.config['UPLOAD_FOLDER'] = 'static/uploads'
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # Step 6: Initialize database and login manager
 db.init_app(app)
@@ -110,6 +119,39 @@ def logout():
     flash("You have been logged out.")
     return redirect(url_for('home'))
 
+@app.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+
+    if request.method == 'POST':
+
+        display_name = request.form['display_name']
+
+        current_user.display_name = display_name
+
+        file = request.files['profile_image']
+
+        if file and allowed_file(file.filename):
+
+            filename = secure_filename(file.filename)
+
+            file.save(
+                os.path.join(
+                    app.config['UPLOAD_FOLDER'],
+                    filename
+                )
+            )
+
+            current_user.image_filename = filename
+
+        db.session.commit()
+
+        flash("Profile updated successfully!")
+
+        return redirect(url_for('profile'))
+
+    return render_template('profile.html')
+
 # Display all students
 @app.route('/students')
 @login_required
@@ -163,6 +205,11 @@ def delete_student(id):
 
     return redirect(url_for('students'))
 
+# Add 404 Error Handler to app.py
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
 # Step 9: Run the application and create the database if not yet created
 if __name__ == '__main__':
     if not os.path.exists(os.path.join(app.instance_path, 'app.db')):
@@ -171,8 +218,5 @@ if __name__ == '__main__':
             db.create_all()
     app.run(debug=True)
 
-# Add 404 Error Handler to app.py
-@app.errorhandler(404)
-def page_not_found(e):
-    return render_template('404.html'), 404
+
 
